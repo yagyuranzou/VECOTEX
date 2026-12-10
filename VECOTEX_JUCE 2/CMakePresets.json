@@ -1,0 +1,24 @@
+{
+  "version": 3,
+  "cmakeMinimumRequired": { "major": 3, "minor": 22, "patch": 0 },
+  "configurePresets": [
+    {
+      "name": "macos-xcode-release",
+      "displayName": "macOS / Xcode / Release",
+      "generator": "Xcode",
+      "binaryDir": "${sourceDir}/build/macos-xcode",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    },
+    {
+      "name": "default-release",
+      "displayName": "Default Generator / Release",
+      "binaryDir": "${sourceDir}/build/release",
+      "cacheVariables": { "CMAKE_BUILD_TYPE": "Release" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "macos-vst3", "configurePreset": "macos-xcode-release", "configuration": "Release", "targets": ["VECOTEX_VST3"] },
+    { "name": "macos-au", "configurePreset": "macos-xcode-release", "configuration": "Release", "targets": ["VECOTEX_AU"] },
+    { "name": "macos-standalone", "configurePreset": "macos-xcode-release", "configuration": "Release", "targets": ["VECOTEX_Standalone"] }
+  ]
+}

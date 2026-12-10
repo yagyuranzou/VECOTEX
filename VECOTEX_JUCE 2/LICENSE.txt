@@ -1,0 +1,10 @@
+VECOTƎX source package — proprietary project source.
+
+Copyright (c) 2026 VECOTƎX / unfiltered.
+
+All rights reserved. This source package is provided to the recipient for
+building, testing and developing the VECOTƎX project. Redistribution or
+commercial sublicensing of this package is not granted by this notice.
+
+JUCE is a separate third-party framework and remains subject to its own
+licensing terms. See https://juce.com/legal/ for JUCE licensing information.
