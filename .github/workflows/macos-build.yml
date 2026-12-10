@@ -1,0 +1,59 @@
+
+name: VECOTEX macOS Build
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build VST3 AU Standalone
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Check build tools
+        run: |
+          cmake --version
+          xcodebuild -version
+
+      - name: Configure VECOTEX
+        run: |
+          cmake -S . -B build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+
+      - name: Build all formats
+        run: |
+          cmake --build build \
+            --config Release \
+            --parallel 3 \
+            --target VECOTEX_VST3 VECOTEX_AU VECOTEX_Standalone
+
+      - name: Package plugins
+        run: |
+          mkdir -p dist
+          find build -type d \( \
+            -name "*.vst3" -o \
+            -name "*.component" -o \
+            -name "*.app" \
+          \) -prune -print0 | while IFS= read -r -d '' bundle; do
+            ditto "$bundle" "dist/$(basename "$bundle")"
+          done
+          cd dist
+          zip -r ../VECOTEX-macOS-build.zip .
+
+      - name: Upload VECOTEX
+        uses: actions/upload-artifact@v4
+        with:
+          name: VECOTEX-macOS
+          path: VECOTEX-macOS-build.zip
+          if-no-files-found: error
+          retention-days: 30
