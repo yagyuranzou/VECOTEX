@@ -17,7 +17,7 @@ jobs:
 
     steps:
       - name: Checkout source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Check build tools
         run: |
@@ -51,7 +51,7 @@ jobs:
           zip -r ../VECOTEX-macOS-build.zip .
 
       - name: Upload VECOTEX
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: VECOTEX-macOS
           path: VECOTEX-macOS-build.zip
