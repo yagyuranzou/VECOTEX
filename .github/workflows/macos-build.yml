@@ -26,7 +26,7 @@ jobs:
 
       - name: Configure VECOTEX
         run: |
-          cmake -S ./VECOTEX_JUCE -B build \
+          cmake -S "./VECOTEX_JUCE 2" -B build \
             -DCMAKE_BUILD_TYPE=Release \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
 
