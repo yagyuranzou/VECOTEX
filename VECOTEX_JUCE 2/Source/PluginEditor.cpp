@@ -11,6 +11,7 @@ const juce::Colour track    (0xff38413b);
 const juce::Colour muted    (0xff8a9690);
 const juce::Colour white    (0xfff0f2ef);
 const float pi = juce::MathConstants<float>::pi;
+juce::Typeface::Ptr pixelTypeface;
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::drawRotarySlider(
@@ -72,7 +73,7 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
         label->setText(id.fromFirstOccurrenceOf("_", false, false).toUpperCase(),
                        juce::dontSendNotification);
         label->setJustificationType(juce::Justification::centred);
-        label->setFont(juce::Font(12.0f, juce::Font::plain));
+        label->setFont(pixelTypeface != nullptr ? juce::Font(pixelTypeface).withHeight(10.0f) : juce::Font(10.0f));
         label->setColour(juce::Label::textColourId, muted);
         addAndMakeVisible(label);
 
@@ -88,7 +89,7 @@ void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
     g.fillRoundedRectangle(bounds, 32.0f);
 
     g.setColour(green);
-    g.setFont(juce::Font(26.0f, juce::Font::plain));
+    g.setFont(pixelTypeface != nullptr ? juce::Font(pixelTypeface).withHeight(17.0f) : juce::Font(17.0f));
     g.drawText(title, 20, 34, getWidth() - 40, 42, juce::Justification::centred);
 
     g.setColour(green);
@@ -126,6 +127,11 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
       time(p, "TIMEBOX", {"time_form", "time_mutation", "time_density", "time_movement", "time_coupling", "time_feedback", "time_chaos"}),
       force(p, "FORCEBOX", {"force_pressure", "force_tension", "force_impact", "force_resistance", "force_instability"})
 {
+    pixelTypeface = juce::Typeface::createSystemTypefaceFor(BinaryData::PressStart2P_Regular_ttf,
+                                                             BinaryData::PressStart2P_Regular_ttfSize);
+    if (pixelTypeface != nullptr)
+        juce::LookAndFeel::setDefaultSansSerifTypeface(pixelTypeface);
+
     setSize(1100, 682);
     setResizable(true, true);
     setResizeLimits(820, 520, 1600, 1000);
@@ -135,7 +141,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     brand.setVisible(false);
 
     byline.setText("by unfiltered", juce::dontSendNotification);
-    byline.setFont(juce::Font(13.0f, juce::Font::plain));
+    byline.setFont(pixelTypeface != nullptr ? juce::Font(pixelTypeface).withHeight(8.0f) : juce::Font(8.0f));
     byline.setColour(juce::Label::textColourId, green);
     addAndMakeVisible(byline);
 
@@ -181,7 +187,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     outputLabel.setText("OUTPUT", juce::dontSendNotification);
     for (auto* label : { &mixLabel, &outputLabel })
     {
-        label->setFont(juce::Font(8.5f, juce::Font::bold));
+        label->setFont(pixelTypeface != nullptr ? juce::Font(pixelTypeface).withHeight(7.0f) : juce::Font(7.0f));
         label->setColour(juce::Label::textColourId, muted);
         addAndMakeVisible(*label);
     }
@@ -196,7 +202,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     footerMark.setText("未濾アンフィルタード", juce::dontSendNotification);
     for (auto* label : { &footerLeft, &footerMiddle, &footerMark })
     {
-        label->setFont(juce::Font(13.0f, juce::Font::plain));
+        label->setFont(pixelTypeface != nullptr ? juce::Font(pixelTypeface).withHeight(8.0f) : juce::Font(8.0f));
         label->setColour(juce::Label::textColourId, green);
         addAndMakeVisible(*label);
     }
