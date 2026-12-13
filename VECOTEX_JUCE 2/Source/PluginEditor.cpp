@@ -82,6 +82,9 @@ void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
     // The source artwork is the converted Illustrator document. Only the
     // changing BOX heading and live controls are repainted by JUCE.
+    const float sx = static_cast<float>(getWidth()) / 1100.0f;
+    const float sy = static_cast<float>(getHeight()) / 682.0f;
+    g.addTransform(juce::AffineTransform::scale(sx, sy));
     g.setColour(panel);
     g.fillRect(138, 139, 824, 66);
     g.setColour(green);
@@ -99,16 +102,22 @@ void VECOTEXAudioProcessorEditor::BoxPanel::resized()
         return;
 
     // Equal-width single row: five controls for SPACE/FORCE, seven for TIME.
-    const int left = 126;
-    const int availableWidth = 848;
+    const float sx = static_cast<float>(getWidth()) / 1100.0f;
+    const float sy = static_cast<float>(getHeight()) / 682.0f;
+    const int left = juce::roundToInt(126.0f * sx);
+    const int availableWidth = juce::roundToInt(848.0f * sx);
     const int cellWidth = availableWidth / count;
-    const int knobWidth = juce::jmin(112, cellWidth - 8);
+    const int knobWidth = juce::jmin(juce::roundToInt(112.0f * sx), cellWidth - 6);
 
     for (int i = 0; i < count; ++i)
     {
         const int centreX = left + i * cellWidth + cellWidth / 2;
-        labels[i]->setBounds(centreX - cellWidth / 2, 310, cellWidth, 20);
-        sliders[i]->setBounds(centreX - knobWidth / 2, 330, knobWidth, 140);
+        labels[i]->setBounds(centreX - cellWidth / 2,
+                             juce::roundToInt(310.0f * sy),
+                             cellWidth, juce::roundToInt(20.0f * sy));
+        sliders[i]->setBounds(centreX - knobWidth / 2,
+                              juce::roundToInt(330.0f * sy),
+                              knobWidth, juce::roundToInt(140.0f * sy));
     }
 }
 
@@ -151,7 +160,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
                 juce::ImageFileFormat::loadFrom(pngStream.getData(), pngStream.getDataSize());
     }
 
-    setSize(1100, 682);
+    setSize(760, 570);
     setResizable(false, false);
 
     auto setupBoxButton = [this](juce::TextButton& button)
@@ -229,9 +238,11 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     else
         g.fillAll(bg);
 
-    // Repaint the three BOX selectors as flat tabs. This fully covers the
-    // original white outlines; the active tab is UNFILTERED green and the
-    // two inactive tabs are neutral grey.
+    const float sx = static_cast<float>(getWidth()) / 1100.0f;
+    const float sy = static_cast<float>(getHeight()) / 682.0f;
+    g.addTransform(juce::AffineTransform::scale(sx, sy));
+
+    // Flat, borderless BOX tabs: selected green, inactive grey.
     const juce::Rectangle<float> tabBounds[] = {
         { 686.0f, 53.0f, 118.0f, 30.0f },
         { 810.0f, 53.0f, 118.0f, 30.0f },
@@ -249,7 +260,7 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
                    juce::Justification::centred, false);
     }
 
-    // Replace the non-interactive master fader drawings in the artwork.
+    // Clear the static master fader artwork beneath the live controls.
     g.setColour(bg);
     g.fillRect(800, 604, 300, 78);
 }
@@ -263,12 +274,22 @@ void VECOTEXAudioProcessorEditor::resized()
     time.setBounds(0, 0, w, h);
     force.setBounds(0, 0, w, h);
 
-    spaceButton.setBounds(686, 53, 118, 30);
-    timeButton.setBounds(810, 53, 118, 30);
-    forceButton.setBounds(934, 53, 118, 30);
+    const float sx = static_cast<float>(w) / 1100.0f;
+    const float sy = static_cast<float>(h) / 682.0f;
+    auto scaled = [sx, sy](int x, int y, int width, int height)
+    {
+        return juce::Rectangle<int>(juce::roundToInt(x * sx),
+                                    juce::roundToInt(y * sy),
+                                    juce::roundToInt(width * sx),
+                                    juce::roundToInt(height * sy));
+    };
 
-    mixLabel.setBounds(816, 615, 48, 13);
-    masterMix.setBounds(816, 628, 124, 25);
-    outputLabel.setBounds(946, 615, 60, 13);
-    masterOutput.setBounds(946, 628, 142, 25);
+    spaceButton.setBounds(scaled(686, 53, 118, 30));
+    timeButton.setBounds(scaled(810, 53, 118, 30));
+    forceButton.setBounds(scaled(934, 53, 118, 30));
+
+    mixLabel.setBounds(scaled(816, 615, 48, 13));
+    masterMix.setBounds(scaled(816, 628, 124, 25));
+    outputLabel.setBounds(scaled(946, 615, 60, 13));
+    masterOutput.setBounds(scaled(946, 628, 142, 25));
 }
