@@ -27,6 +27,7 @@ private:
         public:
             void drawRotarySlider(juce::Graphics&, int, int, int, int,
                                   float, float, float, juce::Slider&) override;
+            juce::Label* createSliderTextBox(juce::Slider&) override;
             void setAccentColour(juce::Colour colour) { accentColour = colour; }
         private:
             juce::Colour accentColour { 0xff7ac14e };
@@ -55,6 +56,7 @@ private:
         void drawLinearSlider(juce::Graphics&, int, int, int, int,
                               float, float, float, juce::Slider::SliderStyle,
                               juce::Slider&) override;
+        juce::Label* createSliderTextBox(juce::Slider&) override;
     };
 
     void showBox(int index);
