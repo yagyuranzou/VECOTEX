@@ -22,8 +22,8 @@ juce::Font pixelFont(float height)
 juce::Font pressStartFont(float height)
 {
     static const auto typeface = juce::Typeface::createSystemTypefaceFor(
-        BinaryData::PressStart2P_Regular_ttf,
-        static_cast<size_t>(BinaryData::PressStart2P_Regular_ttfSize));
+        BinaryData::PressStart2PRegular_ttf,
+        static_cast<size_t>(BinaryData::PressStart2PRegular_ttfSize));
     return juce::Font(typeface).withHeight(height);
 }
 }
