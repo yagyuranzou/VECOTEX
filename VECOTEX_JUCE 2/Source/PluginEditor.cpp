@@ -18,6 +18,14 @@ juce::Font pixelFont(float height)
 {
     return juce::Font("Fusion Pixel monospaced", height, juce::Font::plain);
 }
+
+juce::Font pressStartFont(float height)
+{
+    static const auto typeface = juce::Typeface::createSystemTypefaceFor(
+        BinaryData::PressStart2P_Regular_ttf,
+        static_cast<size_t>(BinaryData::PressStart2P_Regular_ttfSize));
+    return juce::Font(typeface).withHeight(height);
+}
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::drawRotarySlider(
@@ -103,7 +111,7 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
 void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
     g.setColour(accentColour);
-    g.setFont(juce::Font("Press Start 2P", 11.0f, juce::Font::plain));
+    g.setFont(pressStartFont(11.0f));
     g.drawText(title, 0, 151, getWidth(), 28, juce::Justification::centred, false);
 }
 
@@ -266,27 +274,24 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     g.setColour(control);
     g.fillRect(96, 260, 608, 119);
     g.setColour(bg);
-    g.fillRect(465, 78, 268, 33);
     g.fillRect(558, 480, 173, 32);
 
+    // The three Japanese labels are part of the supplied Illustrator artwork.
+    // Keep their original outlines and typography; tint only the button surfaces
+    // to reflect the selected page without drawing any replacement text.
     const juce::Rectangle<float> tabBounds[] = {
         { 474.0f, 86.0f, 80.0f, 18.0f },
         { 560.0f, 86.0f, 80.0f, 18.0f },
         { 646.0f, 86.0f, 80.0f, 18.0f }
     };
-    const juce::String tabNames[] = { "SPACEBOX", "TIMEBOX", "FORCEBOX" };
-    const juce::Colour tabAccents[] = {
-        juce::Colour(0xff58C9C5), juce::Colour(0xffD9A94F), juce::Colour(0xffB77BD5)
-    };
     for (int i = 0; i < 3; ++i)
     {
         const bool selected = (activeBox == i);
-        g.setColour(selected ? green : inactive);
+        const auto tint = selected
+            ? juce::Colour(0xffB5FF00).withAlpha(0.22f)
+            : juce::Colour(0xff101510).withAlpha(0.30f);
+        g.setColour(tint);
         g.fillRoundedRectangle(tabBounds[i], 5.0f);
-        g.setColour(selected ? bg : tabAccents[i]);
-        g.setFont(pixelFont(6.8f));
-        g.drawText(tabNames[i], tabBounds[i].toNearestInt(),
-                   juce::Justification::centred, false);
     }
 }
 
