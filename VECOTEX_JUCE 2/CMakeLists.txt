@@ -23,7 +23,7 @@ endif()
 # Press Start 2P is distributed under the SIL Open Font License 1.1.
 # Fetch it at configure time so it can be embedded in the plugin binary.
 set(VECOTEX_PIXEL_FONT_DIR "${CMAKE_CURRENT_BINARY_DIR}/VECOTEXFonts")
-file(MAKE_DIRECTORY "${VECOTEX_PIXEL_FONT_DIR")
+file(MAKE_DIRECTORY "${VECOTEX_PIXEL_FONT_DIR}")
 set(VECOTEX_PIXEL_FONT "${VECOTEX_PIXEL_FONT_DIR}/PressStart2P-Regular.ttf")
 file(DOWNLOAD
     "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
