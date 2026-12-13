@@ -41,6 +41,7 @@ private:
     VECOTEXAudioProcessor& processor;
     BoxPanel space, time, force;
     juce::TextButton spaceButton, timeButton, forceButton;
+    std::unique_ptr<juce::Drawable> brandMark;
     juce::Label brand, byline, footerLeft, footerMiddle, footerMark, mixLabel, outputLabel;
     juce::Slider masterMix, masterOutput;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mixAttachment, outputAttachment;
