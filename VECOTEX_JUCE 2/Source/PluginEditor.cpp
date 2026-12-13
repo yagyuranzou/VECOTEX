@@ -136,9 +136,10 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     for (int i = 0; i < juce::jmin(3, artworkLines.size()); ++i)
     {
         juce::MemoryBlock pngData;
-        if (juce::Base64::convertFromBase64(pngData, artworkLines[i]))
+        juce::MemoryOutputStream pngStream(pngData, false);
+        if (juce::Base64::convertFromBase64(pngStream, artworkLines[i]))
             illustratorArtwork[static_cast<size_t>(i)] =
-                juce::ImageFileFormat::loadFrom(pngData.getData(), pngData.getSize());
+                juce::ImageFileFormat::loadFrom(pngStream.getData(), pngStream.getDataSize());
     }
 
     setSize(1100, 682);
