@@ -103,7 +103,7 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
 void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
     g.setColour(accentColour);
-    g.setFont(juce::Font("Avenir Next", 18.0f, juce::Font::plain));
+    g.setFont(juce::Font("Press Start 2P", 11.0f, juce::Font::plain));
     g.drawText(title, 0, 151, getWidth(), 28, juce::Justification::centred, false);
 }
 
