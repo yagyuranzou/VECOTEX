@@ -10,6 +10,14 @@ const juce::Colour greenDim (0xff477b31);
 const juce::Colour track    (0xff38413b);
 const juce::Colour muted    (0xff89928b);
 const juce::Colour white    (0xfff0f2ef);
+const juce::Colour control  (0xff1b1e1c);
+const juce::Colour border   (0xff747e78);
+const juce::Colour inactive (0xff777d78);
+
+juce::Font pixelFont(float height)
+{
+    return juce::Font("Fusion Pixel monospaced", height, juce::Font::plain);
+}
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::drawRotarySlider(
@@ -46,6 +54,19 @@ void VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::drawRotarySlider(
                   thumbSize, thumbSize);
 }
 
+juce::Label* VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::createSliderTextBox(
+    juce::Slider& slider)
+{
+    auto* label = juce::LookAndFeel_V4::createSliderTextBox(slider);
+    label->setFont(pixelFont(8.0f));
+    label->setJustificationType(juce::Justification::centred);
+    label->setBorderSize(juce::BorderSize<int>(1));
+    label->setColour(juce::Label::textColourId, white);
+    label->setColour(juce::Label::backgroundColourId, control);
+    label->setColour(juce::Label::outlineColourId, border);
+    return label;
+}
+
 VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
     VECOTEXAudioProcessor& p, const juce::String& t, const juce::StringArray& ids,
     const juce::StringArray& parameterNames, juce::Colour accent)
@@ -57,7 +78,7 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
         slider->setSliderStyle(juce::Slider::RotaryHorizontalVerticalDrag);
         slider->setRotaryParameters(juce::degreesToRadians(135.0f),
                                     juce::degreesToRadians(405.0f), true);
-        slider->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 76, 20);
+        slider->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 50, 15);
         slider->setNumDecimalPlacesToDisplay(3);
         rotaryLookAndFeel.setAccentColour(accentColour);
         slider->setLookAndFeel(&rotaryLookAndFeel);
@@ -70,7 +91,7 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
         const int parameterIndex = labels.size() - 1;
         label->setText(parameterNames[parameterIndex], juce::dontSendNotification);
         label->setJustificationType(juce::Justification::centred);
-        label->setFont(juce::Font(10.5f, juce::Font::plain));
+        label->setFont(pixelFont(8.0f));
         label->setColour(juce::Label::textColourId, muted);
         addAndMakeVisible(label);
 
@@ -81,19 +102,9 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
 
 void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
-    // The source artwork is the converted Illustrator document. Only the
-    // changing BOX heading and live controls are repainted by JUCE.
-    const float sx = static_cast<float>(getWidth()) / 1100.0f;
-    const float sy = static_cast<float>(getHeight()) / 682.0f;
-    g.addTransform(juce::AffineTransform::scale(sx, sy));
-    g.setColour(panel);
-    g.fillRect(138, 139, 824, 66);
     g.setColour(accentColour);
-    g.setFont(juce::Font(25.0f, juce::Font::plain));
-    g.drawText(title, 138, 147, 824, 42, juce::Justification::centred);
-
-    g.setColour(panel);
-    g.fillRect(132, 302, 836, 178);
+    g.setFont(juce::Font("Avenir Next", 18.0f, juce::Font::plain));
+    g.drawText(title, 0, 151, getWidth(), 28, juce::Justification::centred, false);
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::resized()
@@ -101,24 +112,15 @@ void VECOTEXAudioProcessorEditor::BoxPanel::resized()
     const int count = sliders.size();
     if (count == 0)
         return;
-
-    // Equal-width single row: five controls for SPACE/FORCE, seven for TIME.
-    const float sx = static_cast<float>(getWidth()) / 1100.0f;
-    const float sy = static_cast<float>(getHeight()) / 682.0f;
-    const int left = juce::roundToInt(126.0f * sx);
-    const int availableWidth = juce::roundToInt(848.0f * sx);
+    constexpr int left = 88;
+    constexpr int availableWidth = 584;
     const int cellWidth = availableWidth / count;
-    const int knobWidth = juce::jmin(juce::roundToInt(112.0f * sx), cellWidth - 6);
-
+    const int knobWidth = juce::jmin(64, cellWidth - 8);
     for (int i = 0; i < count; ++i)
     {
         const int centreX = left + i * cellWidth + cellWidth / 2;
-        labels[i]->setBounds(centreX - cellWidth / 2,
-                             juce::roundToInt(310.0f * sy),
-                             cellWidth, juce::roundToInt(20.0f * sy));
-        sliders[i]->setBounds(centreX - knobWidth / 2,
-                              juce::roundToInt(330.0f * sy),
-                              knobWidth, juce::roundToInt(140.0f * sy));
+        labels[i]->setBounds(centreX - cellWidth / 2, 265, cellWidth, 14);
+        sliders[i]->setBounds(centreX - knobWidth / 2, 279, knobWidth, 88);
     }
 }
 
@@ -134,6 +136,19 @@ void VECOTEXAudioProcessorEditor::MasterLookAndFeel::drawLinearSlider(
     g.setColour(green);
     g.drawLine(left, cy, juce::jlimit(left, right, sliderPos), cy, 3.5f);
     g.fillEllipse(sliderPos - 4.5f, cy - 4.5f, 9.0f, 9.0f);
+}
+
+juce::Label* VECOTEXAudioProcessorEditor::MasterLookAndFeel::createSliderTextBox(
+    juce::Slider& slider)
+{
+    auto* label = juce::LookAndFeel_V4::createSliderTextBox(slider);
+    label->setFont(pixelFont(6.5f));
+    label->setJustificationType(juce::Justification::centred);
+    label->setBorderSize(juce::BorderSize<int>(1));
+    label->setColour(juce::Label::textColourId, white);
+    label->setColour(juce::Label::backgroundColourId, bg);
+    label->setColour(juce::Label::outlineColourId, border);
+    return label;
 }
 
 VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& p)
@@ -188,10 +203,15 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     addAndMakeVisible(time);
     addAndMakeVisible(force);
 
+    // Keep the tab hit targets above the full-window BOX panels.
+    spaceButton.toFront(false);
+    timeButton.toFront(false);
+    forceButton.toFront(false);
+
     auto setupMaster = [this](juce::Slider& slider)
     {
         slider.setSliderStyle(juce::Slider::LinearHorizontal);
-        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 42, 18);
+        slider.setTextBoxStyle(juce::Slider::TextBoxRight, false, 24, 13);
         slider.setNumDecimalPlacesToDisplay(3);
         slider.setLookAndFeel(&masterLookAndFeel);
         slider.setColour(juce::Slider::trackColourId, green);
@@ -209,7 +229,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     outputLabel.setText("OUTPUT", juce::dontSendNotification);
     for (auto* label : { &mixLabel, &outputLabel })
     {
-        label->setFont(juce::Font(7.5f, juce::Font::plain));
+        label->setFont(pixelFont(6.0f));
         label->setColour(juce::Label::textColourId, muted);
         addAndMakeVisible(*label);
     }
@@ -233,67 +253,53 @@ void VECOTEXAudioProcessorEditor::showBox(int index)
 
 void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
 {
-    if (illustratorArtwork[static_cast<size_t>(activeBox)].isValid())
-        g.drawImage(illustratorArtwork[static_cast<size_t>(activeBox)],
-                    getLocalBounds().toFloat());
-    else
-        g.fillAll(bg);
+    // Preserve the Illustrator page proportions: 760 x 471, centred in the
+    // fixed 760 x 570 plugin window. The original wordmark and footer stay untouched.
+    g.fillAll(bg);
+    const auto& artwork = illustratorArtwork[0];
+    if (artwork.isValid())
+        g.drawImage(artwork, juce::Rectangle<float>(0.0f, 49.0f, 760.0f, 471.0f));
 
-    const float sx = static_cast<float>(getWidth()) / 1100.0f;
-    const float sy = static_cast<float>(getHeight()) / 682.0f;
-    g.addTransform(juce::AffineTransform::scale(sx, sy));
+    // Clear only the static controls baked into the Illustrator preview.
+    g.setColour(panel);
+    g.fillRect(275, 150, 210, 35);
+    g.setColour(control);
+    g.fillRect(96, 260, 608, 119);
+    g.setColour(bg);
+    g.fillRect(465, 78, 268, 33);
+    g.fillRect(558, 480, 173, 32);
 
-    // Flat, borderless BOX tabs: selected green, inactive grey.
     const juce::Rectangle<float> tabBounds[] = {
-        { 686.0f, 53.0f, 118.0f, 30.0f },
-        { 810.0f, 53.0f, 118.0f, 30.0f },
-        { 934.0f, 53.0f, 118.0f, 30.0f }
+        { 474.0f, 86.0f, 80.0f, 18.0f },
+        { 560.0f, 86.0f, 80.0f, 18.0f },
+        { 646.0f, 86.0f, 80.0f, 18.0f }
     };
     const juce::String tabNames[] = { "SPACEBOX", "TIMEBOX", "FORCEBOX" };
+    const juce::Colour tabAccents[] = {
+        juce::Colour(0xff58C9C5), juce::Colour(0xffD9A94F), juce::Colour(0xffB77BD5)
+    };
     for (int i = 0; i < 3; ++i)
     {
         const bool selected = (activeBox == i);
-        g.setColour(selected ? green : juce::Colour(0xff777d78));
-        g.fillRect(tabBounds[i]);
-        const juce::Colour tabAccents[] = {
-            juce::Colour(0xff58C9C5), juce::Colour(0xffD9A94F), juce::Colour(0xffB77BD5)
-        };
-        g.setColour(tabAccents[i]);
-        g.setFont(juce::Font(9.0f, juce::Font::bold));
+        g.setColour(selected ? green : inactive);
+        g.fillRoundedRectangle(tabBounds[i], 5.0f);
+        g.setColour(selected ? bg : tabAccents[i]);
+        g.setFont(pixelFont(6.8f));
         g.drawText(tabNames[i], tabBounds[i].toNearestInt(),
                    juce::Justification::centred, false);
     }
-
-    // Clear the static master fader artwork beneath the live controls.
-    g.setColour(bg);
-    g.fillRect(800, 604, 300, 78);
 }
 
 void VECOTEXAudioProcessorEditor::resized()
 {
-    const int w = getWidth();
-    const int h = getHeight();
-
-    space.setBounds(0, 0, w, h);
-    time.setBounds(0, 0, w, h);
-    force.setBounds(0, 0, w, h);
-
-    const float sx = static_cast<float>(w) / 1100.0f;
-    const float sy = static_cast<float>(h) / 682.0f;
-    auto scaled = [sx, sy](int x, int y, int width, int height)
-    {
-        return juce::Rectangle<int>(juce::roundToInt(x * sx),
-                                    juce::roundToInt(y * sy),
-                                    juce::roundToInt(width * sx),
-                                    juce::roundToInt(height * sy));
-    };
-
-    spaceButton.setBounds(scaled(686, 53, 118, 30));
-    timeButton.setBounds(scaled(810, 53, 118, 30));
-    forceButton.setBounds(scaled(934, 53, 118, 30));
-
-    mixLabel.setBounds(scaled(816, 615, 48, 13));
-    masterMix.setBounds(scaled(816, 628, 124, 25));
-    outputLabel.setBounds(scaled(946, 615, 60, 13));
-    masterOutput.setBounds(scaled(946, 628, 142, 25));
+    space.setBounds(getLocalBounds());
+    time.setBounds(getLocalBounds());
+    force.setBounds(getLocalBounds());
+    spaceButton.setBounds(474, 86, 80, 18);
+    timeButton.setBounds(560, 86, 80, 18);
+    forceButton.setBounds(646, 86, 80, 18);
+    mixLabel.setBounds(568, 481, 40, 9);
+    masterMix.setBounds(566, 490, 70, 15);
+    outputLabel.setBounds(646, 481, 48, 9);
+    masterOutput.setBounds(644, 490, 74, 15);
 }
