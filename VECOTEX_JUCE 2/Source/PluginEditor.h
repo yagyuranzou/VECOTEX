@@ -17,7 +17,7 @@ private:
     class BoxPanel final : public juce::Component
     {
     public:
-        BoxPanel(VECOTEXAudioProcessor&, const juce::String&, const juce::StringArray&, const juce::StringArray&);
+        BoxPanel(VECOTEXAudioProcessor&, const juce::String&, const juce::StringArray&, const juce::StringArray&, juce::Colour);
         void resized() override;
         void paint(juce::Graphics&) override;
 
@@ -27,10 +27,14 @@ private:
         public:
             void drawRotarySlider(juce::Graphics&, int, int, int, int,
                                   float, float, float, juce::Slider&) override;
+            void setAccentColour(juce::Colour colour) { accentColour = colour; }
+        private:
+            juce::Colour accentColour { 0xff7ac14e };
         };
 
         VECOTEXAudioProcessor& processor;
         juce::String title;
+        juce::Colour accentColour;
         RotaryLookAndFeel rotaryLookAndFeel;
         juce::OwnedArray<juce::Slider> sliders;
         juce::OwnedArray<juce::Label> labels;
