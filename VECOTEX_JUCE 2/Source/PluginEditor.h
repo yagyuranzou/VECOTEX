@@ -17,7 +17,7 @@ private:
     class BoxPanel final : public juce::Component
     {
     public:
-        BoxPanel(VECOTEXAudioProcessor&, const juce::String&, const juce::StringArray&);
+        BoxPanel(VECOTEXAudioProcessor&, const juce::String&, const juce::StringArray&, const juce::StringArray&);
         void resized() override;
         void paint(juce::Graphics&) override;
 
@@ -37,6 +37,14 @@ private:
         std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> attachments;
     };
 
+    class TabLookAndFeel final : public juce::LookAndFeel_V4
+    {
+    public:
+        void drawButtonBackground(juce::Graphics&, juce::Button&, const juce::Colour&,
+                                  bool, bool) override {}
+        void drawButtonText(juce::Graphics&, juce::TextButton&, bool, bool) override {}
+    };
+
     class MasterLookAndFeel final : public juce::LookAndFeel_V4
     {
     public:
@@ -51,6 +59,7 @@ private:
     std::array<juce::Image, 3> illustratorArtwork;
     BoxPanel space, time, force;
     juce::TextButton spaceButton, timeButton, forceButton;
+    TabLookAndFeel tabLookAndFeel;
     MasterLookAndFeel masterLookAndFeel;
     juce::Slider masterMix, masterOutput;
     juce::Label mixLabel, outputLabel;
