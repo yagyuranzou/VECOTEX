@@ -6,6 +6,7 @@ namespace
 const juce::Colour bg       (0xff161716);
 const juce::Colour panel    (0xff1c201d);
 const juce::Colour green    (0xff7ac14e);
+const juce::Colour greenDim (0xff477b31);
 const juce::Colour track    (0xff38413b);
 const juce::Colour muted    (0xff89928b);
 const juce::Colour white    (0xfff0f2ef);
@@ -78,9 +79,16 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
 
 void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
+    // The source artwork is the converted Illustrator document. Only the
+    // changing BOX heading and live controls are repainted by JUCE.
+    g.setColour(panel);
+    g.fillRect(138, 139, 824, 66);
     g.setColour(green);
     g.setFont(juce::Font(25.0f, juce::Font::plain));
-    g.drawText(title, 0, 148, getWidth(), 42, juce::Justification::centred);
+    g.drawText(title, 138, 147, 824, 42, juce::Justification::centred);
+
+    g.setColour(panel);
+    g.fillRect(132, 302, 836, 178);
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::resized()
@@ -89,16 +97,14 @@ void VECOTEXAudioProcessorEditor::BoxPanel::resized()
     if (count == 0)
         return;
 
-    // The SPACEBOX and FORCEBOX keep the five-position spacing from the
-    // Illustrator layout. TIMEBOX uses the same single row with seven controls.
-    const int left = 130;
+    const int left = 128;
     const int availableWidth = 840;
     const int cellWidth = availableWidth / count;
 
     for (int i = 0; i < count; ++i)
     {
         const int centreX = left + i * cellWidth + cellWidth / 2;
-        labels[i]->setBounds(centreX - 60, 306, 120, 18);
+        labels[i]->setBounds(centreX - 60, 311, 120, 18);
         sliders[i]->setBounds(centreX - 60, 328, 120, 142);
     }
 }
@@ -211,6 +217,17 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
                     getLocalBounds().toFloat());
     else
         g.fillAll(bg);
+
+    // Dim only the inactive tab backgrounds; their converted vector glyphs
+    // and outlines remain visible from the Illustrator artwork.
+    g.setColour(juce::Colours::black.withAlpha(0.20f));
+    if (activeBox != 0) g.fillRoundedRectangle(686.0f, 53.0f, 118.0f, 30.0f, 8.0f);
+    if (activeBox != 1) g.fillRoundedRectangle(810.0f, 53.0f, 118.0f, 30.0f, 8.0f);
+    if (activeBox != 2) g.fillRoundedRectangle(934.0f, 53.0f, 118.0f, 30.0f, 8.0f);
+
+    // Replace the non-interactive master fader drawings in the artwork.
+    g.setColour(bg);
+    g.fillRect(800, 604, 300, 78);
 }
 
 void VECOTEXAudioProcessorEditor::resized()
@@ -222,7 +239,6 @@ void VECOTEXAudioProcessorEditor::resized()
     time.setBounds(0, 0, w, h);
     force.setBounds(0, 0, w, h);
 
-    // Transparent hit areas sit directly over the three Illustrator tab buttons.
     spaceButton.setBounds(686, 53, 118, 30);
     timeButton.setBounds(810, 53, 118, 30);
     forceButton.setBounds(934, 53, 118, 30);
