@@ -37,19 +37,52 @@ jobs:
             --parallel 3 \
             --target VECOTEX_VST3 VECOTEX_AU VECOTEX_Standalone
 
-      - name: Package plugins
+      - name: Sign and verify all bundles
+        shell: bash
         run: |
-          mkdir -p dist
-          find build -type d \( \
+          set -euo pipefail
+
+          while IFS= read -r -d '' bundle; do
+            echo "Signing: $bundle"
+            codesign --force --deep --sign - --timestamp=none "$bundle"
+            codesign --verify --deep --strict --verbose=2 "$bundle"
+          done < <(find build -type d \( \
             -name "*.vst3" -o \
             -name "*.component" -o \
             -name "*.app" \
-          \) -prune -print0 | while IFS= read -r -d '' bundle; do
-            ditto "$bundle" "dist/$(basename "$bundle")"
-          done
-          cd dist
-          zip -r ../VECOTEX-macOS-build.zip .
+          \) -prune -print0)
 
+      - name: Package plugins
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          while IFS= read -r -d '' bundle; do
+            ditto "$bundle" "dist/$(basename "$bundle")"
+          done < <(find build -type d \( \
+            -name "*.vst3" -o \
+            -name "*.component" -o \
+            -name "*.app" \
+          \) -prune -print0)
+
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent . ../VECOTEX-macOS-build.zip
+
+      - name: Verify packaged bundles
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p verify-dist
+          ditto -x -k VECOTEX-macOS-build.zip verify-dist
+
+          while IFS= read -r -d '' bundle; do
+            echo "Verifying packaged bundle: $bundle"
+            codesign --verify --deep --strict --verbose=2 "$bundle"
+          done < <(find verify-dist -type d \( \
+            -name "*.vst3" -o \
+            -name "*.component" -o \
+            -name "*.app" \
+          \) -prune -print0)
 
       - name: Validate AU with auval
         run: |
