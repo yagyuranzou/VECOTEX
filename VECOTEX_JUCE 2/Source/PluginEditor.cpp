@@ -10,7 +10,7 @@ const juce::Colour greenDim (0xff477b31);
 const juce::Colour track    (0xff38413b);
 const juce::Colour muted    (0xff89928b);
 const juce::Colour white    (0xfff0f2ef);
-const juce::Colour control  (0xff1b1e1c);
+const juce::Colour control  (0xff1c201d);
 const juce::Colour border   (0xff747e78);
 const juce::Colour inactive (0xff777d78);
 
@@ -272,7 +272,7 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     g.setColour(panel);
     g.fillRect(275, 133, 210, 35);
     // Rotary controls are drawn directly over the artwork; no backing box.
-    g.setColour(bg);
+    g.setColour(panel);
     g.fillRect(558, 463, 173, 32);
 
     // The three Japanese labels are part of the supplied Illustrator artwork.
