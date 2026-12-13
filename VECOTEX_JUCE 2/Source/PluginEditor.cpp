@@ -266,13 +266,19 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     g.fillAll(bg);
     const auto& artwork = illustratorArtwork[0];
     if (artwork.isValid())
-        g.drawImage(artwork, juce::Rectangle<float>(0.0f, 49.0f, 760.0f, 471.0f));
+        // Trim a small strip from the artwork's top edge and scale the remaining
+    // page to the original frame, reducing the excess headroom without changing
+    // the overall 760 x 471 layout.
+    g.drawImage(artwork,
+                0, 49, 760, 471,
+                0, 18, artwork.getWidth(), artwork.getHeight() - 18,
+                false);
 
     // Clear only the static controls baked into the Illustrator preview.
     g.setColour(panel);
     g.fillRect(275, 150, 210, 35);
     g.setColour(control);
-    g.fillRect(96, 260, 608, 119);
+    // No backing rectangle behind the rotary controls; keep the artwork clean.
     g.setColour(bg);
     g.fillRect(558, 480, 173, 32);
 
