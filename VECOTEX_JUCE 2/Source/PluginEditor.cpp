@@ -271,8 +271,7 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     // Clear only the static controls baked into the Illustrator preview.
     g.setColour(panel);
     g.fillRect(275, 133, 210, 35);
-    g.setColour(panel);
-    g.fillRect(96, 243, 608, 119);
+    // Rotary controls are drawn directly over the artwork; no backing box.
     g.setColour(bg);
     g.fillRect(558, 463, 173, 32);
 
