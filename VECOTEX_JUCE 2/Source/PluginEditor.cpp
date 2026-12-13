@@ -138,8 +138,8 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
       time(p, "TIMEBOX", {"time_form", "time_mutation", "time_density", "time_movement", "time_coupling", "time_feedback", "time_chaos"}),
       force(p, "FORCEBOX", {"force_pressure", "force_tension", "force_impact", "force_resistance", "force_instability"})
 {
-    pixelTypeface = juce::Typeface::createSystemTypefaceFor(BinaryData::PressStart2P_Regular_ttf,
-                                                             BinaryData::PressStart2P_Regular_ttfSize);
+    pixelTypeface = juce::Typeface::createSystemTypefaceFor(BinaryData::PressStart2PRegular_ttf,
+                                                             BinaryData::PressStart2PRegular_ttfSize);
     space.applyPixelTypeface(pixelTypeface);
     time.applyPixelTypeface(pixelTypeface);
     force.applyPixelTypeface(pixelTypeface);
@@ -147,7 +147,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     setResizable(true, true);
     setResizeLimits(820, 520, 1600, 1000);
 
-    if (auto svg = juce::XmlDocument::parse(BinaryData::VECOTEX_Wordmark_svg))
+    if (auto svg = juce::XmlDocument::parse(BinaryData::VECOTEXWordmark_svg))
         brandMark = juce::Drawable::createFromSVG(*svg);
     brand.setVisible(false);
 
