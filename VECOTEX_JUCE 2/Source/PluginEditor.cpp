@@ -10,7 +10,7 @@ const juce::Colour greenDim (0xff477b31);
 const juce::Colour track    (0xff38413b);
 const juce::Colour muted    (0xff89928b);
 const juce::Colour white    (0xfff0f2ef);
-const juce::Colour control  (0xff1c201d);
+const juce::Colour control  (0xff1b1e1c);
 const juce::Colour border   (0xff747e78);
 const juce::Colour inactive (0xff777d78);
 
@@ -271,8 +271,10 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     // Clear only the static controls baked into the Illustrator preview.
     g.setColour(panel);
     g.fillRect(275, 133, 210, 35);
-    // Rotary controls are drawn directly over the artwork; no backing box.
-    g.setColour(panel);
+    // Match the subtle control-row backing to the Illustrator artwork background.
+    g.setColour(juce::Colour(0xff1b1e1c));
+    g.fillRect(96, 243, 608, 119);
+    g.setColour(bg);
     g.fillRect(558, 463, 173, 32);
 
     // The three Japanese labels are part of the supplied Illustrator artwork.
