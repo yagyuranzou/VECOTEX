@@ -47,7 +47,8 @@ void VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::drawRotarySlider(
 }
 
 VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
-    VECOTEXAudioProcessor& p, const juce::String& t, const juce::StringArray& ids)
+    VECOTEXAudioProcessor& p, const juce::String& t, const juce::StringArray& ids,
+    const juce::StringArray& parameterNames)
     : processor(p), title(t)
 {
     for (const auto& id : ids)
@@ -65,8 +66,8 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
         addAndMakeVisible(slider);
 
         auto* label = labels.add(new juce::Label());
-        label->setText(id.fromFirstOccurrenceOf("_", false, false).toUpperCase(),
-                       juce::dontSendNotification);
+        const int parameterIndex = labels.size() - 1;
+        label->setText(parameterNames[parameterIndex], juce::dontSendNotification);
         label->setJustificationType(juce::Justification::centred);
         label->setFont(juce::Font(10.5f, juce::Font::plain));
         label->setColour(juce::Label::textColourId, muted);
@@ -97,15 +98,17 @@ void VECOTEXAudioProcessorEditor::BoxPanel::resized()
     if (count == 0)
         return;
 
-    const int left = 128;
-    const int availableWidth = 840;
+    // Equal-width single row: five controls for SPACE/FORCE, seven for TIME.
+    const int left = 126;
+    const int availableWidth = 848;
     const int cellWidth = availableWidth / count;
+    const int knobWidth = juce::jmin(112, cellWidth - 8);
 
     for (int i = 0; i < count; ++i)
     {
         const int centreX = left + i * cellWidth + cellWidth / 2;
-        labels[i]->setBounds(centreX - 60, 311, 120, 18);
-        sliders[i]->setBounds(centreX - 60, 328, 120, 142);
+        labels[i]->setBounds(centreX - cellWidth / 2, 310, cellWidth, 20);
+        sliders[i]->setBounds(centreX - knobWidth / 2, 330, knobWidth, 140);
     }
 }
 
@@ -125,9 +128,15 @@ void VECOTEXAudioProcessorEditor::MasterLookAndFeel::drawLinearSlider(
 
 VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& p)
     : AudioProcessorEditor(&p), processor(p),
-      space(p, "SPACEBOX", {"space_position", "space_width", "space_depth", "space_motion", "space_density"}),
-      time(p, "TIMEBOX", {"time_form", "time_mutation", "time_density", "time_movement", "time_coupling", "time_feedback", "time_chaos"}),
-      force(p, "FORCEBOX", {"force_pressure", "force_tension", "force_impact", "force_resistance", "force_instability"})
+      space(p, "SPACEBOX",
+            {"space_position", "space_width", "space_depth", "space_motion", "space_density"},
+            {"POSITION", "WIDTH", "DEPTH", "MOTION", "DENSITY"}),
+      time(p, "TIMEBOX",
+           {"time_form", "time_mutation", "time_density", "time_movement", "time_coupling", "time_feedback", "time_chaos"},
+           {"FORM", "MUTATION", "DENSITY", "MOVEMENT", "COUPLING", "FEEDBACK", "CHAOS"}),
+      force(p, "FORCEBOX",
+            {"force_pressure", "force_tension", "force_impact", "force_resistance", "force_instability"},
+            {"PRESSURE", "TENSION", "IMPACT", "RESISTANCE", "INSTABILITY"})
 {
     const auto encodedArtwork = juce::String::fromUTF8(
         BinaryData::VECOTEX_IllustratorArtwork_txt,
@@ -152,6 +161,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
         button.setColour(juce::TextButton::buttonOnColourId, juce::Colours::transparentBlack);
         button.setColour(juce::TextButton::textColourOffId, juce::Colours::transparentBlack);
         button.setColour(juce::TextButton::textColourOnId, juce::Colours::transparentBlack);
+        button.setLookAndFeel(&tabLookAndFeel);
         button.setWantsKeyboardFocus(false);
         button.setMouseCursor(juce::MouseCursor::PointingHandCursor);
         addAndMakeVisible(button);
