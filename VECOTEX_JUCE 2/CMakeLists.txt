@@ -86,6 +86,7 @@ target_compile_definitions(VECOTEX PUBLIC
 target_link_libraries(VECOTEX PRIVATE
     vecotex_dsp
     VECOTEXArtwork
+    $<$<BOOL:${VECOTEX_HAS_PIXEL_FONT}>:VECOTEXPixelFont>
     juce::juce_audio_utils
     juce::juce_audio_processors
     juce::juce_dsp
