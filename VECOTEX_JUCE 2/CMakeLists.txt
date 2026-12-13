@@ -39,8 +39,12 @@ else()
     message(WARNING "Press Start 2P could not be downloaded; using a system font fallback.")
 endif()
 
-# Original Illustrator wordmark, embedded as a vector resource.
-juce_add_binary_data(VECOTEXArtwork SOURCES Assets/VECOTEX-Wordmark.svg)
+# Embedded artwork and optional pixel font share one BinaryData namespace.
+set(VECOTEX_ASSET_SOURCES Assets/VECOTEX-Wordmark.svg)
+if(VECOTEX_HAS_PIXEL_FONT)
+    list(APPEND VECOTEX_ASSET_SOURCES "${VECOTEX_PIXEL_FONT}")
+endif()
+juce_add_binary_data(VECOTEXAssets SOURCES ${VECOTEX_ASSET_SOURCES})
 
 juce_add_plugin(VECOTEX
     COMPANY_NAME "VECOTEX"
