@@ -86,6 +86,13 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
     }
 }
 
+void VECOTEXAudioProcessorEditor::BoxPanel::applyPixelTypeface(juce::Typeface::Ptr typeface)
+{
+    for (auto* label : labels)
+        label->setFont(typeface != nullptr ? juce::Font(typeface).withHeight(8.0f) : juce::Font(8.0f));
+    repaint();
+}
+
 void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
     auto bounds = getLocalBounds().toFloat();
@@ -133,6 +140,9 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
 {
     pixelTypeface = juce::Typeface::createSystemTypefaceFor(BinaryData::PressStart2P_Regular_ttf,
                                                              BinaryData::PressStart2P_Regular_ttfSize);
+    space.applyPixelTypeface(pixelTypeface);
+    time.applyPixelTypeface(pixelTypeface);
+    force.applyPixelTypeface(pixelTypeface);
     setSize(1100, 682);
     setResizable(true, true);
     setResizeLimits(820, 520, 1600, 1000);
