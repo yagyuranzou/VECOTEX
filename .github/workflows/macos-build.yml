@@ -14,7 +14,6 @@ jobs:
   build:
     name: Build VST3 AU Standalone
     runs-on: macos-15
-    timeout-minutes: 45
 
     steps:
       - name: Checkout source
@@ -38,10 +37,8 @@ jobs:
             --parallel 3 \
             --target VECOTEX_VST3 VECOTEX_AU VECOTEX_Standalone
 
-      - name: Package and locally sign VECOTEX
-        shell: bash
+      - name: Package plugins
         run: |
-          set -euo pipefail
           mkdir -p dist
           find build -type d \( \
             -name "*.vst3" -o \
@@ -50,75 +47,13 @@ jobs:
           \) -prune -print0 | while IFS= read -r -d '' bundle; do
             ditto "$bundle" "dist/$(basename "$bundle")"
           done
+          cd dist
+          zip -r ../VECOTEX-macOS-build.zip .
 
-          test -d "dist/VECOTƎX.app"
-          test -d "dist/VECOTƎX.vst3"
-          test -d "dist/VECOTƎX.component"
-
-          # Ad-hoc signatures make the locally built bundles internally consistent.
-          # This is not Developer ID signing or Apple notarization.
-          for bundle in dist/*.app dist/*.vst3 dist/*.component; do
-            codesign --force --deep --sign - "$bundle"
-            codesign --verify --deep --strict "$bundle"
-          done
-
-          cat > dist/Install.command <<'INSTALL_EOF'
-          #!/bin/bash
-          set -euo pipefail
-          ROOT="$(cd "$(dirname "$0")" && pwd)"
-          APP_DIR="$HOME/Applications"
-          VST_DIR="$HOME/Library/Audio/Plug-Ins/VST3"
-          AU_DIR="$HOME/Library/Audio/Plug-Ins/Components"
-
-          mkdir -p "$APP_DIR" "$VST_DIR" "$AU_DIR"
-          ditto "$ROOT/VECOTƎX.app" "$APP_DIR/VECOTƎX.app"
-          ditto "$ROOT/VECOTƎX.vst3" "$VST_DIR/VECOTƎX.vst3"
-          ditto "$ROOT/VECOTƎX.component" "$AU_DIR/VECOTƎX.component"
-
-          for bundle in "$APP_DIR/VECOTƎX.app" "$VST_DIR/VECOTƎX.vst3" "$AU_DIR/VECOTƎX.component"; do
-            xattr -dr com.apple.quarantine "$bundle" 2>/dev/null || true
-            codesign --force --deep --sign - "$bundle"
-            codesign --verify --deep --strict "$bundle"
-          done
-
-          echo
-          echo "VECOTƎX installed."
-          echo "Standalone: $APP_DIR/VECOTƎX.app"
-          echo "VST3: $VST_DIR/VECOTƎX.vst3"
-          echo "Audio Unit: $AU_DIR/VECOTƎX.component"
-          echo "Restart your DAW and rescan plugins if needed."
-          INSTALL_EOF
-          chmod +x dist/Install.command
-
-          cat > dist/README.txt <<'README_EOF'
-          VECOTƎX — macOS build 0.2.0
-
-          Included:
-          - VECOTƎX.app (Standalone)
-          - VECOTƎX.vst3
-          - VECOTƎX.component (Audio Unit)
-
-          Installation:
-          1. Extract the downloaded ZIP.
-          2. Open Terminal and run: bash Install.command
-          3. Restart your DAW and rescan plug-ins.
-          4. The Standalone app is installed in ~/Applications.
-
-          Compatibility:
-          - Apple Silicon arm64 build.
-          - Built with macOS deployment target 10.15; Apple Silicon requires macOS 11 or later.
-          - Intended for Apple Silicon Macs, including M1.
-
-          Signing:
-          - Bundles are ad-hoc signed for local integrity.
-          - They are not Developer ID signed or Apple notarized.
-          - The installer removes the quarantine attribute from the installed bundles.
-          README_EOF
-
-      - name: Upload install-ready VECOTEX package
+      - name: Upload VECOTEX
         uses: actions/upload-artifact@v6
         with:
-          name: VECOTEX-macOS-Apple-Silicon
-          path: dist/
+          name: VECOTEX-macOS
+          path: VECOTEX-macOS-build.zip
           if-no-files-found: error
           retention-days: 30
