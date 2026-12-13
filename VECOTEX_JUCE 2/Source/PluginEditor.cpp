@@ -228,7 +228,7 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(bg);
     if (brandMark != nullptr)
-        brandMark->drawWithin(g, juce::Rectangle<float>(getWidth() - getWidth() + juce::jmax(28, getWidth() / 42), 22.0f, 200.0f, 30.0f),
+        brandMark->drawWithin(g, juce::Rectangle<float>(juce::jmax(28, getWidth() / 42), 22.0f, 200.0f, 30.0f),
                               juce::RectanglePlacement::centred, 1.0f);
 }
 
