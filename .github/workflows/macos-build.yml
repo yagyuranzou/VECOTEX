@@ -53,8 +53,12 @@ jobs:
 
       - name: Validate AU with auval
         run: |
-          mkdir -p "$HOME/Library/Audio/Plug-Ins/Components"
-          ditto "build/VECOTEX_artefacts/Release/AU/VECOTƎX.component" "$HOME/Library/Audio/Plug-Ins/Components/VECOTƎX.component"
+          sudo mkdir -p "/Library/Audio/Plug-Ins/Components"
+          sudo ditto "build/VECOTEX_artefacts/Release/AU/VECOTƎX.component" "/Library/Audio/Plug-Ins/Components/VECOTƎX.component"
+          sudo xattr -cr "/Library/Audio/Plug-Ins/Components/VECOTƎX.component"
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -a
           auval -v aufx VcTx Unfl
 
       - name: Upload VECOTEX
