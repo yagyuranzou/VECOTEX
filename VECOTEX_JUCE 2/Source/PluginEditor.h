@@ -18,6 +18,7 @@ private:
         BoxPanel(VECOTEXAudioProcessor&, const juce::String&, const juce::StringArray&);
         void resized() override;
         void paint(juce::Graphics&) override;
+        void applyPixelTypeface(juce::Typeface::Ptr);
 
     private:
         class RotaryLookAndFeel final : public juce::LookAndFeel_V4
