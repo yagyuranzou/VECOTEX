@@ -129,9 +129,6 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
 {
     pixelTypeface = juce::Typeface::createSystemTypefaceFor(BinaryData::PressStart2P_Regular_ttf,
                                                              BinaryData::PressStart2P_Regular_ttfSize);
-    if (pixelTypeface != nullptr)
-        juce::LookAndFeel::setDefaultSansSerifTypeface(pixelTypeface);
-
     setSize(1100, 682);
     setResizable(true, true);
     setResizeLimits(820, 520, 1600, 1000);
@@ -200,12 +197,15 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     footerLeft.setText("vecotex®   unfiltered®", juce::dontSendNotification);
     footerMiddle.setText("tokyo / taipei", juce::dontSendNotification);
     footerMark.setText("未濾アンフィルタード", juce::dontSendNotification);
-    for (auto* label : { &footerLeft, &footerMiddle, &footerMark })
+    for (auto* label : { &footerLeft, &footerMiddle })
     {
         label->setFont(pixelTypeface != nullptr ? juce::Font(pixelTypeface).withHeight(8.0f) : juce::Font(8.0f));
         label->setColour(juce::Label::textColourId, green);
         addAndMakeVisible(*label);
     }
+    footerMark.setFont(juce::Font(13.0f, juce::Font::plain));
+    footerMark.setColour(juce::Label::textColourId, green);
+    addAndMakeVisible(footerMark);
 
     showBox(0);
 }
