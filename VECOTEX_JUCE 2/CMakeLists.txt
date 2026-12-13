@@ -20,6 +20,25 @@ else()
     FetchContent_MakeAvailable(JUCE)
 endif()
 
+# Press Start 2P is distributed under the SIL Open Font License 1.1.
+# Fetch it at configure time so it can be embedded in the plugin binary.
+set(VECOTEX_PIXEL_FONT_DIR "${CMAKE_CURRENT_BINARY_DIR}/VECOTEXFonts")
+file(MAKE_DIRECTORY "${VECOTEX_PIXEL_FONT_DIR")
+set(VECOTEX_PIXEL_FONT "${VECOTEX_PIXEL_FONT_DIR}/PressStart2P-Regular.ttf")
+file(DOWNLOAD
+    "https://raw.githubusercontent.com/google/fonts/main/ofl/pressstart2p/PressStart2P-Regular.ttf"
+    "${VECOTEX_PIXEL_FONT}"
+    STATUS VECOTEX_FONT_DOWNLOAD_STATUS
+    TLS_VERIFY ON
+)
+list(GET VECOTEX_FONT_DOWNLOAD_STATUS 0 VECOTEX_FONT_DOWNLOAD_CODE)
+if(VECOTEX_FONT_DOWNLOAD_CODE EQUAL 0 AND EXISTS "${VECOTEX_PIXEL_FONT}")
+    juce_add_binary_data(VECOTEXPixelFont SOURCES "${VECOTEX_PIXEL_FONT}")
+    set(VECOTEX_HAS_PIXEL_FONT TRUE)
+else()
+    message(WARNING "Press Start 2P could not be downloaded; using a system font fallback.")
+endif()
+
 juce_add_plugin(VECOTEX
     COMPANY_NAME "VECOTEX"
     BUNDLE_ID "asia.unfiltered.vecotex"
