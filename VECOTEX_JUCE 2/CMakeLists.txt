@@ -23,6 +23,7 @@ endif()
 # Embed Press Start 2P locally: no configure-time network dependency.
 set(VECOTEX_ASSET_SOURCES
     Assets/VECOTEX_IllustratorArtwork.txt
+    Assets/PressStart2P-Regular.ttf
 )
 juce_add_binary_data(VECOTEXAssets SOURCES ${VECOTEX_ASSET_SOURCES})
 
