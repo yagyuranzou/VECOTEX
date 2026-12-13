@@ -112,7 +112,7 @@ void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
     g.setColour(accentColour);
     g.setFont(pressStartFont(11.0f));
-    g.drawText(title, 0, 151, getWidth(), 28, juce::Justification::centred, false);
+    g.drawText(title, 0, 116, getWidth(), 28, juce::Justification::centred, false);
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::resized()
@@ -127,8 +127,8 @@ void VECOTEXAudioProcessorEditor::BoxPanel::resized()
     for (int i = 0; i < count; ++i)
     {
         const int centreX = left + i * cellWidth + cellWidth / 2;
-        labels[i]->setBounds(centreX - cellWidth / 2, 265, cellWidth, 14);
-        sliders[i]->setBounds(centreX - knobWidth / 2, 279, knobWidth, 88);
+        labels[i]->setBounds(centreX - cellWidth / 2, 230, cellWidth, 14);
+        sliders[i]->setBounds(centreX - knobWidth / 2, 244, knobWidth, 88);
     }
 }
 
@@ -184,7 +184,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
                 juce::ImageFileFormat::loadFrom(pngStream.getData(), pngStream.getDataSize());
     }
 
-    setSize(760, 570);
+    setSize(760, 535);
     setResizable(false, false);
 
     auto setupBoxButton = [this](juce::TextButton& button)
@@ -264,6 +264,8 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     // Preserve the Illustrator page proportions: 760 x 471, centred in the
     // fixed 760 x 570 plugin window. The original wordmark and footer stay untouched.
     g.fillAll(bg);
+    // Crop 35 screen pixels from the top of the original artwork and shift the complete UI upward.
+    g.addTransform(juce::AffineTransform::translation(0.0f, -35.0f));
     const auto& artwork = illustratorArtwork[0];
     if (artwork.isValid())
         // Trim a small strip from the artwork's top edge and scale the remaining
@@ -271,7 +273,7 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     // the overall 760 x 471 layout.
     g.drawImage(artwork,
                 0, 49, 760, 471,
-                0, 18, artwork.getWidth(), artwork.getHeight() - 18,
+                0, 102, artwork.getWidth(), artwork.getHeight() - 102,
                 false);
 
     // Clear only the static controls baked into the Illustrator preview.
@@ -306,11 +308,11 @@ void VECOTEXAudioProcessorEditor::resized()
     space.setBounds(getLocalBounds());
     time.setBounds(getLocalBounds());
     force.setBounds(getLocalBounds());
-    spaceButton.setBounds(474, 86, 80, 18);
-    timeButton.setBounds(560, 86, 80, 18);
-    forceButton.setBounds(646, 86, 80, 18);
-    mixLabel.setBounds(568, 481, 40, 9);
-    masterMix.setBounds(566, 490, 70, 15);
-    outputLabel.setBounds(646, 481, 48, 9);
-    masterOutput.setBounds(644, 490, 74, 15);
+    spaceButton.setBounds(474, 51, 80, 18);
+    timeButton.setBounds(560, 51, 80, 18);
+    forceButton.setBounds(646, 51, 80, 18);
+    mixLabel.setBounds(568, 446, 40, 9);
+    masterMix.setBounds(566, 455, 70, 15);
+    outputLabel.setBounds(646, 446, 48, 9);
+    masterOutput.setBounds(644, 455, 74, 15);
 }
