@@ -1,6 +1,8 @@
 #pragma once
 #include <JuceHeader.h>
 #include "PluginProcessor.h"
+#include <array>
+#include <vector>
 
 class VECOTEXAudioProcessorEditor final : public juce::AudioProcessorEditor
 {
@@ -18,7 +20,6 @@ private:
         BoxPanel(VECOTEXAudioProcessor&, const juce::String&, const juce::StringArray&);
         void resized() override;
         void paint(juce::Graphics&) override;
-        void applyPixelTypeface(juce::Typeface::Ptr);
 
     private:
         class RotaryLookAndFeel final : public juce::LookAndFeel_V4
@@ -26,7 +27,6 @@ private:
         public:
             void drawRotarySlider(juce::Graphics&, int, int, int, int,
                                   float, float, float, juce::Slider&) override;
-            juce::Font getLabelFont(juce::Label&) override;
         };
 
         VECOTEXAudioProcessor& processor;
@@ -37,15 +37,23 @@ private:
         std::vector<std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment>> attachments;
     };
 
+    class MasterLookAndFeel final : public juce::LookAndFeel_V4
+    {
+    public:
+        void drawLinearSlider(juce::Graphics&, int, int, int, int,
+                              float, float, float, juce::Slider::SliderStyle,
+                              juce::Slider&) override;
+    };
+
     void showBox(int index);
-    void styleBoxButton(juce::TextButton&, bool selected);
 
     VECOTEXAudioProcessor& processor;
+    std::array<juce::Image, 3> illustratorArtwork;
     BoxPanel space, time, force;
     juce::TextButton spaceButton, timeButton, forceButton;
-    std::unique_ptr<juce::Drawable> brandMark;
-    juce::Label brand, byline, footerLeft, footerMiddle, footerMark, mixLabel, outputLabel;
+    MasterLookAndFeel masterLookAndFeel;
     juce::Slider masterMix, masterOutput;
+    juce::Label mixLabel, outputLabel;
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> mixAttachment, outputAttachment;
     int activeBox = 0;
 
