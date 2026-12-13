@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - gui/illustrator-interface
   workflow_dispatch:
 
 permissions:
