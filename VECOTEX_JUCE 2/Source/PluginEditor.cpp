@@ -112,7 +112,7 @@ void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
 {
     g.setColour(accentColour);
     g.setFont(pressStartFont(11.0f));
-    g.drawText(title, 0, 151, getWidth(), 28, juce::Justification::centred, false);
+    g.drawText(title, 0, 134, getWidth(), 28, juce::Justification::centred, false);
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::resized()
@@ -127,8 +127,8 @@ void VECOTEXAudioProcessorEditor::BoxPanel::resized()
     for (int i = 0; i < count; ++i)
     {
         const int centreX = left + i * cellWidth + cellWidth / 2;
-        labels[i]->setBounds(centreX - cellWidth / 2, 265, cellWidth, 14);
-        sliders[i]->setBounds(centreX - knobWidth / 2, 279, knobWidth, 88);
+        labels[i]->setBounds(centreX - cellWidth / 2, 248, cellWidth, 14);
+        sliders[i]->setBounds(centreX - knobWidth / 2, 262, knobWidth, 88);
     }
 }
 
@@ -184,7 +184,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
                 juce::ImageFileFormat::loadFrom(pngStream.getData(), pngStream.getDataSize());
     }
 
-    setSize(760, 570);
+    setSize(760, 535);
     setResizable(false, false);
 
     auto setupBoxButton = [this](juce::TextButton& button)
@@ -262,27 +262,27 @@ void VECOTEXAudioProcessorEditor::showBox(int index)
 void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
 {
     // Preserve the Illustrator page proportions: 760 x 471, centred in the
-    // fixed 760 x 570 plugin window. The original wordmark and footer stay untouched.
+    // fixed 760 x 535 plugin window. The original wordmark and footer stay untouched.
     g.fillAll(bg);
     const auto& artwork = illustratorArtwork[0];
     if (artwork.isValid())
-        g.drawImage(artwork, juce::Rectangle<float>(0.0f, 49.0f, 760.0f, 471.0f));
+        g.drawImage(artwork, juce::Rectangle<float>(0.0f, 32.0f, 760.0f, 471.0f));
 
     // Clear only the static controls baked into the Illustrator preview.
     g.setColour(panel);
-    g.fillRect(275, 150, 210, 35);
-    g.setColour(control);
-    g.fillRect(96, 260, 608, 119);
+    g.fillRect(275, 133, 210, 35);
+    g.setColour(panel);
+    g.fillRect(96, 243, 608, 119);
     g.setColour(bg);
-    g.fillRect(558, 480, 173, 32);
+    g.fillRect(558, 463, 173, 32);
 
     // The three Japanese labels are part of the supplied Illustrator artwork.
     // Keep their original outlines and typography; tint only the button surfaces
     // to reflect the selected page without drawing any replacement text.
     const juce::Rectangle<float> tabBounds[] = {
-        { 474.0f, 86.0f, 80.0f, 18.0f },
-        { 560.0f, 86.0f, 80.0f, 18.0f },
-        { 646.0f, 86.0f, 80.0f, 18.0f }
+        { 474.0f, 69.0f, 80.0f, 18.0f },
+        { 560.0f, 69.0f, 80.0f, 18.0f },
+        { 646.0f, 69.0f, 80.0f, 18.0f }
     };
     for (int i = 0; i < 3; ++i)
     {
@@ -300,11 +300,11 @@ void VECOTEXAudioProcessorEditor::resized()
     space.setBounds(getLocalBounds());
     time.setBounds(getLocalBounds());
     force.setBounds(getLocalBounds());
-    spaceButton.setBounds(474, 86, 80, 18);
-    timeButton.setBounds(560, 86, 80, 18);
-    forceButton.setBounds(646, 86, 80, 18);
-    mixLabel.setBounds(568, 481, 40, 9);
-    masterMix.setBounds(566, 490, 70, 15);
-    outputLabel.setBounds(646, 481, 48, 9);
-    masterOutput.setBounds(644, 490, 74, 15);
+    spaceButton.setBounds(474, 69, 80, 18);
+    timeButton.setBounds(560, 69, 80, 18);
+    forceButton.setBounds(646, 69, 80, 18);
+    mixLabel.setBounds(568, 464, 40, 9);
+    masterMix.setBounds(566, 473, 70, 15);
+    outputLabel.setBounds(646, 464, 48, 9);
+    masterOutput.setBounds(644, 473, 74, 15);
 }
