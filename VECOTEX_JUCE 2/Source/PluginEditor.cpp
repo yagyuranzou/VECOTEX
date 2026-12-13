@@ -1,4 +1,5 @@
 #include "PluginEditor.h"
+#include <BinaryData.h>
 
 namespace
 {
@@ -129,10 +130,9 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     setResizable(true, true);
     setResizeLimits(820, 520, 1600, 1000);
 
-    brand.setText("VECOTƎX", juce::dontSendNotification);
-    brand.setFont(juce::Font(39.0f, juce::Font::plain));
-    brand.setColour(juce::Label::textColourId, green);
-    addAndMakeVisible(brand);
+    if (auto svg = juce::XmlDocument::parse(BinaryData::VECOTEX_Wordmark_svg))
+        brandMark = juce::Drawable::createFromSVG(*svg);
+    brand.setVisible(false);
 
     byline.setText("by unfiltered", juce::dontSendNotification);
     byline.setFont(juce::Font(13.0f, juce::Font::plain));
@@ -227,6 +227,9 @@ void VECOTEXAudioProcessorEditor::showBox(int index)
 void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
 {
     g.fillAll(bg);
+    if (brandMark != nullptr)
+        brandMark->drawWithin(g, juce::Rectangle<float>(getWidth() - getWidth() + juce::jmax(28, getWidth() / 42), 22.0f, 200.0f, 30.0f),
+                              juce::RectanglePlacement::centred, 1.0f);
 }
 
 void VECOTEXAudioProcessorEditor::resized()
@@ -236,7 +239,7 @@ void VECOTEXAudioProcessorEditor::resized()
     const int margin = juce::jmax(28, w / 42);
     const int headerHeight = juce::jmax(68, h / 7);
 
-    brand.setBounds(margin, 22, 250, 48);
+    brand.setBounds(margin, 22, 200, 30);
     byline.setBounds(margin + 255, 37, 120, 22);
 
     const int buttonWidth = juce::jlimit(92, 118, (w / 3 - 36) / 3);
