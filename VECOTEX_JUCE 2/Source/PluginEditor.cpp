@@ -10,8 +10,12 @@ const juce::Colour greenDim (0xff477b31);
 const juce::Colour track    (0xff38413b);
 const juce::Colour muted    (0xff8a9690);
 const juce::Colour white    (0xfff0f2ef);
-const float pi = juce::MathConstants<float>::pi;
 juce::Typeface::Ptr pixelTypeface;
+}
+
+juce::Font VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::getLabelFont(juce::Label&)
+{
+    return pixelTypeface != nullptr ? juce::Font(pixelTypeface).withHeight(8.0f) : juce::Font(8.0f);
 }
 
 void VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::drawRotarySlider(
