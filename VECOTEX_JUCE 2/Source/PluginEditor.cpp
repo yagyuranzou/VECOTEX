@@ -129,13 +129,13 @@ void VECOTEXAudioProcessorEditor::MasterLookAndFeel::drawLinearSlider(
     float sliderPos, float, float, juce::Slider::SliderStyle, juce::Slider&)
 {
     const float cy = static_cast<float>(y) + static_cast<float>(height) * 0.5f;
-    const float left = static_cast<float>(x) + 4.0f;
-    const float right = static_cast<float>(x) + static_cast<float>(width) - 4.0f;
+    const float left = static_cast<float>(x) + 2.0f;
+    const float right = static_cast<float>(x) + static_cast<float>(width) - 2.0f;
     g.setColour(track);
-    g.drawLine(left, cy, right, cy, 3.5f);
+    g.drawLine(left, cy, right, cy, 2.5f);
     g.setColour(green);
-    g.drawLine(left, cy, juce::jlimit(left, right, sliderPos), cy, 3.5f);
-    g.fillEllipse(sliderPos - 4.5f, cy - 4.5f, 9.0f, 9.0f);
+    g.drawLine(left, cy, juce::jlimit(left, right, sliderPos), cy, 2.5f);
+    g.fillEllipse(sliderPos - 3.5f, cy - 3.5f, 7.0f, 7.0f);
 }
 
 juce::Label* VECOTEXAudioProcessorEditor::MasterLookAndFeel::createSliderTextBox(
