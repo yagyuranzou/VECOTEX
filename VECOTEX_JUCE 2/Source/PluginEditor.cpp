@@ -161,7 +161,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
                 juce::ImageFileFormat::loadFrom(pngStream.getData(), pngStream.getDataSize());
     }
 
-    setSize(1100, 682);
+    setSize(760, 570);
     setResizable(false, false);
 
     auto setupBoxButton = [this](juce::TextButton& button)
