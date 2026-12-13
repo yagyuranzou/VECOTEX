@@ -25,6 +25,7 @@ private:
         public:
             void drawRotarySlider(juce::Graphics&, int, int, int, int,
                                   float, float, float, juce::Slider&) override;
+            juce::Font getLabelFont(juce::Label&) override;
         };
 
         VECOTEXAudioProcessor& processor;
