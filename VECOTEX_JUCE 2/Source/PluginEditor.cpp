@@ -34,22 +34,22 @@ void VECOTEXAudioProcessorEditor::BoxPanel::RotaryLookAndFeel::drawRotarySlider(
     juce::Path valueArc;
     valueArc.addCentredArc(centreX, centreY, arcRadius, arcRadius, 0.0f,
                            rotaryStartAngle, angle, true);
-    g.setColour(green);
+    g.setColour(accentColour);
     g.strokePath(valueArc, juce::PathStrokeType(stroke,
         juce::PathStrokeType::curved, juce::PathStrokeType::rounded));
 
     const float thumbX = centreX + std::sin(angle) * arcRadius;
     const float thumbY = centreY - std::cos(angle) * arcRadius;
     const float thumbSize = juce::jmax(9.0f, diameter * 0.16f);
-    g.setColour(juce::Colour(0xffa1df60));
+    g.setColour(accentColour.brighter(0.18f));
     g.fillEllipse(thumbX - thumbSize * 0.5f, thumbY - thumbSize * 0.5f,
                   thumbSize, thumbSize);
 }
 
 VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
     VECOTEXAudioProcessor& p, const juce::String& t, const juce::StringArray& ids,
-    const juce::StringArray& parameterNames)
-    : processor(p), title(t)
+    const juce::StringArray& parameterNames, juce::Colour accent)
+    : processor(p), title(t), accentColour(accent)
 {
     for (const auto& id : ids)
     {
@@ -59,6 +59,7 @@ VECOTEXAudioProcessorEditor::BoxPanel::BoxPanel(
                                     juce::degreesToRadians(405.0f), true);
         slider->setTextBoxStyle(juce::Slider::TextBoxBelow, false, 76, 20);
         slider->setNumDecimalPlacesToDisplay(3);
+        rotaryLookAndFeel.setAccentColour(accentColour);
         slider->setLookAndFeel(&rotaryLookAndFeel);
         slider->setColour(juce::Slider::textBoxTextColourId, white);
         slider->setColour(juce::Slider::textBoxBackgroundColourId, bg);
@@ -87,7 +88,7 @@ void VECOTEXAudioProcessorEditor::BoxPanel::paint(juce::Graphics& g)
     g.addTransform(juce::AffineTransform::scale(sx, sy));
     g.setColour(panel);
     g.fillRect(138, 139, 824, 66);
-    g.setColour(green);
+    g.setColour(accentColour);
     g.setFont(juce::Font(25.0f, juce::Font::plain));
     g.drawText(title, 138, 147, 824, 42, juce::Justification::centred);
 
@@ -139,13 +140,13 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
     : AudioProcessorEditor(&p), processor(p),
       space(p, "SPACEBOX",
             {"space_position", "space_width", "space_depth", "space_motion", "space_density"},
-            {"POSITION", "WIDTH", "DEPTH", "MOTION", "DENSITY"}),
+            {"POSITION", "WIDTH", "DEPTH", "MOTION", "DENSITY"}, juce::Colour(0xff58C9C5)),
       time(p, "TIMEBOX",
            {"time_form", "time_mutation", "time_density", "time_movement", "time_coupling", "time_feedback", "time_chaos"},
-           {"FORM", "MUTATION", "DENSITY", "MOVEMENT", "COUPLING", "FEEDBACK", "CHAOS"}),
+           {"FORM", "MUTATION", "DENSITY", "MOVEMENT", "COUPLING", "FEEDBACK", "CHAOS"}, juce::Colour(0xffD9A94F)),
       force(p, "FORCEBOX",
             {"force_pressure", "force_tension", "force_impact", "force_resistance", "force_instability"},
-            {"PRESSURE", "TENSION", "IMPACT", "RESISTANCE", "INSTABILITY"})
+            {"PRESSURE", "TENSION", "IMPACT", "RESISTANCE", "INSTABILITY"}, juce::Colour(0xffB77BD5))
 {
     const auto encodedArtwork = juce::String::fromUTF8(
         BinaryData::VECOTEX_IllustratorArtwork_txt,
@@ -160,7 +161,7 @@ VECOTEXAudioProcessorEditor::VECOTEXAudioProcessorEditor(VECOTEXAudioProcessor& 
                 juce::ImageFileFormat::loadFrom(pngStream.getData(), pngStream.getDataSize());
     }
 
-    setSize(760, 570);
+    setSize(1100, 682);
     setResizable(false, false);
 
     auto setupBoxButton = [this](juce::TextButton& button)
@@ -254,7 +255,10 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
         const bool selected = (activeBox == i);
         g.setColour(selected ? green : juce::Colour(0xff777d78));
         g.fillRect(tabBounds[i]);
-        g.setColour(selected ? bg : juce::Colour(0xff202420));
+        const juce::Colour tabAccents[] = {
+            juce::Colour(0xff58C9C5), juce::Colour(0xffD9A94F), juce::Colour(0xffB77BD5)
+        };
+        g.setColour(tabAccents[i]);
         g.setFont(juce::Font(9.0f, juce::Font::bold));
         g.drawText(tabNames[i], tabBounds[i].toNearestInt(),
                    juce::Justification::centred, false);
