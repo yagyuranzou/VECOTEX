@@ -229,12 +229,25 @@ void VECOTEXAudioProcessorEditor::paint(juce::Graphics& g)
     else
         g.fillAll(bg);
 
-    // Dim only the inactive tab backgrounds; their converted vector glyphs
-    // and outlines remain visible from the Illustrator artwork.
-    g.setColour(juce::Colours::black.withAlpha(0.20f));
-    if (activeBox != 0) g.fillRoundedRectangle(686.0f, 53.0f, 118.0f, 30.0f, 8.0f);
-    if (activeBox != 1) g.fillRoundedRectangle(810.0f, 53.0f, 118.0f, 30.0f, 8.0f);
-    if (activeBox != 2) g.fillRoundedRectangle(934.0f, 53.0f, 118.0f, 30.0f, 8.0f);
+    // Repaint the three BOX selectors as flat tabs. This fully covers the
+    // original white outlines; the active tab is UNFILTERED green and the
+    // two inactive tabs are neutral grey.
+    const juce::Rectangle<float> tabBounds[] = {
+        { 686.0f, 53.0f, 118.0f, 30.0f },
+        { 810.0f, 53.0f, 118.0f, 30.0f },
+        { 934.0f, 53.0f, 118.0f, 30.0f }
+    };
+    const juce::String tabNames[] = { "SPACEBOX", "TIMEBOX", "FORCEBOX" };
+    for (int i = 0; i < 3; ++i)
+    {
+        const bool selected = (activeBox == i);
+        g.setColour(selected ? green : juce::Colour(0xff777d78));
+        g.fillRect(tabBounds[i]);
+        g.setColour(selected ? bg : juce::Colour(0xff202420));
+        g.setFont(juce::Font(9.0f, juce::Font::bold));
+        g.drawText(tabNames[i], tabBounds[i].toNearestInt(),
+                   juce::Justification::centred, false);
+    }
 
     // Replace the non-interactive master fader drawings in the artwork.
     g.setColour(bg);
